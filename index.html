@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description"
+        content="Página acadêmica de Leonardo Oliveira, doutorando em Matemática na Unicamp. Pesquisa em geometria algébrica e ensino de matemática.">
+  <title>Leonardo Oliveira | Matemática</title>
+
+  <style>
+    /* Para mudar as cores do site, edite este bloco. */
+    :root {
+      --fundo: #fffdf8;
+      --texto: #302632;
+      --ameixa: #482640;
+      --destaque: #f3c79d;
+      --linha: #dfd5dc;
+      --largura: 66rem;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      background: var(--fundo);
+      color: var(--texto);
+      font: 1.05rem/1.7 system-ui, sans-serif;
+    }
+
+    a { color: inherit; }
+
+    a:focus-visible {
+      outline: 3px solid currentColor;
+      outline-offset: 5px;
+    }
+
+    .container {
+      width: min(var(--largura), 90%);
+      margin-inline: auto;
+    }
+
+    .topo {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-block: 1rem;
+    }
+
+    .marca {
+      color: var(--ameixa);
+      font: italic 1.6rem Georgia, serif;
+      text-decoration: none;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.5rem;
+    }
+
+    nav a {
+      text-decoration: none;
+      text-underline-offset: 0.3em;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .apresentacao {
+      padding: clamp(2.5rem, 7vw, 5.5rem) clamp(1.5rem, 6vw, 5rem);
+      background: var(--ameixa);
+      color: var(--fundo);
+      border-bottom: 5px solid var(--destaque);
+    }
+
+    .area {
+      margin: 0;
+      color: var(--destaque);
+      font-weight: 600;
+    }
+
+    h1, h2 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-weight: 400;
+    }
+
+    h1 {
+      margin: 0.4rem 0 1rem;
+      font-size: clamp(3.2rem, 8vw, 6.4rem);
+      line-height: 1.05;
+      letter-spacing: -0.055em;
+    }
+
+    .vinculo { margin: 0; }
+
+    .pesquisa-link {
+      display: inline-block;
+      margin-top: 1.5rem;
+      color: var(--destaque);
+      text-underline-offset: 0.3em;
+    }
+
+    .secao {
+      display: grid;
+      grid-template-columns: 1fr 2.2fr;
+      gap: 2rem;
+      padding-block: clamp(2rem, 5vw, 3.5rem);
+      border-bottom: 1px solid var(--linha);
+      scroll-margin-top: 1rem;
+    }
+
+    h2 {
+      margin: 0;
+      color: var(--ameixa);
+      font-size: 2.35rem;
+      line-height: 1.15;
+    }
+
+    .secao p { margin: 0; }
+    .secao p + p { margin-top: 1rem; }
+
+    footer {
+      padding-block: 1.5rem;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 640px) {
+      .secao {
+        grid-template-columns: 1fr;
+        gap: 1rem;
+      }
+
+      nav { gap: 1rem; }
+    }
+  </style>
+</head>
+
+<body>
+  <header class="topo container">
+    <a class="marca" href="#inicio" aria-label="Leonardo Oliveira, início">L.O.</a>
+    <nav aria-label="Navegação principal">
+      <a href="#pesquisa">Pesquisa</a>
+      <a href="#ensino">Ensino</a>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="inicio" class="apresentacao" aria-labelledby="nome">
+      <p class="area">Geometria algébrica</p>
+      <h1 id="nome">Leonardo Oliveira</h1>
+      <p class="vinculo">Doutorando em Matemática no IMECC, Unicamp</p>
+      <a class="pesquisa-link" href="#pesquisa">Conheça minha pesquisa</a>
+    </section>
+
+    <section id="pesquisa" class="secao" aria-labelledby="titulo-pesquisa">
+      <h2 id="titulo-pesquisa">Pesquisa</h2>
+      <div>
+        <p>
+          Estudo espaços de módulos de feixes. Uma das questões que me interessam
+          é saber quando um desses espaços é irredutível.
+        </p>
+        <p>
+          No doutorado, sob orientação de Marcos Jardim, investiguei um espaço
+          de módulos de feixes livres de torção em uma variedade de dimensão
+          três. No caso em que a terceira classe de Chern é quase máxima,
+          demonstrei que a componente irredutível já conhecida é a única.
+        </p>
+      </div>
+    </section>
+
+    <section id="ensino" class="secao" aria-labelledby="titulo-ensino">
+      <h2 id="titulo-ensino">Ensino</h2>
+      <div>
+        <p>
+          Na Unicamp e na UFMG, participei do ensino de graduação em matemática,
+          com aulas de Cálculo e monitorias. Na Unicamp, também atuei em
+          disciplinas de Álgebra Linear e Topologia dos Espaços Métricos.
+        </p>
+        <p>
+          Gosto de introduzir uma definição por meio de exemplos e de discutir
+          a ideia de uma demonstração antes de desenvolver seus detalhes.
+        </p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="container">Leonardo Oliveira · IMECC, Unicamp</footer>
+</body>
+</html>
