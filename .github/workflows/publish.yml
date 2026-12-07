@@ -1,0 +1,103 @@
+name: Publish Academic Website
+
+on:
+  push:
+    branches: ["main"]
+
+  schedule:
+    - cron: "17 9 * * *"
+
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+
+      - name: Checkout website
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Install LaTeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y \
+            latexmk \
+            texlive-latex-extra \
+            texlive-fonts-recommended \
+            texlive-lang-portuguese \
+            texlive-science \
+            texlive-bibtex-extra \
+            biber
+
+      - name: Download Short CV from Overleaf
+        env:
+          OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
+        run: |
+          cat > "$RUNNER_TEMP/overleaf-askpass.sh" <<'EOF'
+          #!/bin/sh
+          printf '%s\n' "$OVERLEAF_TOKEN"
+          EOF
+
+          chmod 700 "$RUNNER_TEMP/overleaf-askpass.sh"
+
+          GIT_ASKPASS="$RUNNER_TEMP/overleaf-askpass.sh" \
+          GIT_TERMINAL_PROMPT=0 \
+          git clone \
+            https://git@git.overleaf.com/6b0ec72fcc890b710e92b2e7 \
+            "$RUNNER_TEMP/short-cv"
+
+          rm -f "$RUNNER_TEMP/overleaf-askpass.sh"
+
+      - name: Compile Short CV
+        run: |
+          cd "$RUNNER_TEMP/short-cv"
+
+          latexmk -pdf \
+            -interaction=nonstopmode \
+            -halt-on-error \
+            main.tex > "$RUNNER_TEMP/short-cv-build.log" 2>&1 \
+            || { echo "Short CV compilation failed."; exit 1; }
+
+      - name: Prepare website
+        run: |
+          mkdir -p "$RUNNER_TEMP/site"
+
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+
+          rm -rf "$RUNNER_TEMP/site/.github"
+
+          cp "$RUNNER_TEMP/short-cv/main.pdf" \
+             "$RUNNER_TEMP/site/short-cv.pdf"
+
+      - name: Upload website
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+
+      - name: Deploy website
+        id: deployment
+        uses: actions/deploy-pages@v4
