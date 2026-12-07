@@ -1,10 +1,69 @@
-<!-- Substitua todo o conteúdo entre <main> e </main> do index.html. -->
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>Página Inicial | Leonardo Oliveira</title>
+
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<!-- CABEÇALHO -->
+
+<header>
+    <div class="container topbar">
+
+        <a class="brand" href="index.html">
+
+            <img
+                src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png"
+                alt="Logo do IMECC"
+                onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}"
+            >
+
+            <div>
+                <h1>Leonardo Oliveira</h1>
+                <p>IMECC – Unicamp</p>
+            </div>
+
+        </a>
+
+        <nav aria-label="Menu principal">
+            <ul>
+                <li>
+                    <a href="index.html" aria-current="page">
+                        Página Inicial (PT)
+                    </a>
+                </li>
+
+                <li><a href="home.html">Home (ENG)</a></li>
+
+                <li><a href="research.html">Research</a></li>
+
+                <li><a href="teaching.html">Ensino/Teaching</a></li>
+
+                <li><a href="links.html">Links</a></li>
+            </ul>
+        </nav>
+
+    </div>
+</header>
+
+
+<!-- PÁGINA INICIAL -->
 
 <main class="container">
+
+    <!-- APRESENTAÇÃO -->
 
     <section class="hero">
 
         <div>
+
             <p>
                 <a href="home.html">This page in English</a>
             </p>
@@ -13,7 +72,9 @@
 
             <p>
                 Sou doutorando em Matemática pelo
-                <a href="https://www.ime.unicamp.br/">IMECC–Unicamp</a>
+                <a href="https://www.ime.unicamp.br/">
+                    IMECC–Unicamp
+                </a>
                 desde 2023, sob orientação do professor Marcos Jardim
                 e coorientação do professor Charles Almeida,
                 com apoio financeiro da CAPES.
@@ -21,8 +82,11 @@
 
             <p>
                 Atuo em geometria algébrica, com foco em espaços de
-                módulos de feixes, esquemas de Hilbert e noções
-                de estabilidade.
+                módulos de feixes, esquemas de Hilbert e noções de
+                estabilidade.
+                Mais recentemente, tenho desenvolvido interesse em
+                geometria algébrica sobre corpos de característica
+                positiva.
             </p>
 
             <p>
@@ -32,8 +96,10 @@
                 </a>
             </p>
 
-            <!-- Os PDFs dos currículos serão publicados
-                 posteriormente pela integração com o Overleaf. -->
+            <!-- CURRÍCULOS -->
+            <!-- Os arquivos short-cv.pdf e cv.pdf ainda precisam
+                 ser publicados. A integração automática com
+                 o Overleaf será configurada posteriormente. -->
 
             <p>
                 <a href="short-cv.pdf">Short CV</a>
@@ -41,15 +107,21 @@
                 <a href="cv.pdf">CV</a>
             </p>
 
+            <!-- PERFIS ACADÊMICOS -->
+
             <p>
                 <a href="http://lattes.cnpq.br/4891428096944626">
                     Lattes
                 </a>
+
                 &nbsp;|&nbsp;
+
                 <a href="https://scholar.google.com.br/citations?user=sK0Dxd8AAAAJ&amp;hl=pt-BR">
                     Google Scholar
                 </a>
+
                 &nbsp;|&nbsp;
+
                 <a href="https://orcid.org/0000-0002-2829-0228">
                     ORCID
                 </a>
@@ -57,11 +129,15 @@
 
         </div>
 
+        <!-- FOTOGRAFIA -->
+
         <figure class="portrait">
-            <img src="foto.jpg"
-                 alt="Foto de Leonardo Oliveira"
-                 width="320"
-                 height="240">
+            <img
+                src="foto.jpg"
+                alt="Foto de Leonardo Oliveira"
+                width="320"
+                height="240"
+            >
         </figure>
 
     </section>
@@ -92,12 +168,12 @@
         </p>
 
         <p>
-            Mais recentemente, tenho desenvolvido interesse em
+            Mais recentemente, tenho explorado problemas em
             geometria algébrica sobre corpos de característica
-            positiva, particularmente no estudo de curvas
+            positiva, particularmente relacionados a curvas
             algébricas sobre corpos finitos, curvas não clássicas
-            de Frobenius e semigrupos de Weierstrass, temas
-            abordados em um
+            de Frobenius e semigrupos de Weierstrass. Alguns desses
+            aspectos são abordados em um
             <a href="https://arxiv.org/abs/2611.39083">
                 trabalho recente
             </a>
@@ -122,9 +198,14 @@
 
         <p>
             Obtive meu bacharelado em Matemática (2017–2020)
-            pela Universidade Federal de Uberlândia (UFU)
+            pela
+            <a href="https://ufu.br/">
+                Universidade Federal de Uberlândia (UFU)
+            </a>
             e meu mestrado em Matemática (2021–2023) pela
-            Universidade Federal de Minas Gerais (UFMG),
+            <a href="https://ufmg.br/">
+                Universidade Federal de Minas Gerais (UFMG)
+            </a>,
             sob orientação do professor Charles Almeida.
         </p>
 
@@ -134,9 +215,9 @@
                 <em>Mônadas de Horrocks e Feixes Localmente Livres
                 em Variedades Aritmeticamente Cohen-Macaulay</em>
             </a>,
-            é dedicada ao estudo de generalizações do
-            Teorema de Horrocks para variedades
-            aritmeticamente Cohen-Macaulay.
+            é dedicada ao estudo de uma generalização do
+            Teorema de Horrocks para variedades aritmeticamente
+            Cohen-Macaulay.
         </p>
 
         <p>
@@ -162,3 +243,16 @@
     </section>
 
 </main>
+
+
+<!-- RODAPÉ -->
+
+<footer>
+    <div class="container">
+        © 2026 Leonardo Oliveira · IMECC/Unicamp
+    </div>
+</footer>
+
+</body>
+
+</html>
