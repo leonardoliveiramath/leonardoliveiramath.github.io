@@ -1,0 +1,39 @@
+FAVICON - IMAGE CREDIT AND LICENSE NOTICE
+
+Title: Clebsch diagonal cubic surface.png
+Author of the adaptation: Radlrb, 31 October 2023.
+Adapted from MathCell by Paul Masson, based on John C. Baez's
+"27 Lines on a Cubic Surface" (AMS Blogs, 15 February 2016).
+Source: https://commons.wikimedia.org/wiki/File:Clebsch_diagonal_cubic_surface.png
+Original file: https://upload.wikimedia.org/wikipedia/commons/0/0e/Clebsch_diagonal_cubic_surface.png
+Creator: https://commons.wikimedia.org/wiki/User:Radlrb
+MathCell: https://mathcell.org/
+
+The original PNG is used unchanged as the website favicon.
+The Commons file description declares the MIT (Expat) license.
+Its structured copyright data also lists CC BY-SA 4.0:
+https://creativecommons.org/licenses/by-sa/4.0/
+The image is attributed here under both notices; no new license is
+claimed for the rest of this website.
+
+MIT License
+
+Copyright (c) 2017 Paul Masson
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
