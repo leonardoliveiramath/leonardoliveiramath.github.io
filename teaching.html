@@ -34,5 +34,20 @@
 </section>
 </main>
 <footer><div class="container">© 2026 Leonardo Oliveira · IMECC/Unicamp</div></footer>
+
+<!-- Open external websites and PDF files in a new browser tab. -->
+<script>
+    document.querySelectorAll('a[href]').forEach(link => {
+        const url = new URL(link.getAttribute('href'), document.baseURI);
+        const isWebLink = url.protocol === 'http:' || url.protocol === 'https:';
+        const isPDF = /\.pdf$/i.test(url.pathname);
+        const isExternal = isWebLink && url.origin !== window.location.origin;
+
+        if (isPDF || isExternal) {
+            link.target = '_blank';
+            link.relList.add('noopener', 'noreferrer');
+        }
+    });
+</script>
 </body>
 </html>
