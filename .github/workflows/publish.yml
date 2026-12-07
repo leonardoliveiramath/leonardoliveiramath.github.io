@@ -6,6 +6,12 @@ on:
   schedule:
     - cron: '17 9 * * *'
   workflow_dispatch:
+    inputs:
+      show_latex_error:
+        description: 'Show first LaTeX error message (public log; may reveal text or file names)'
+        type: boolean
+        required: false
+        default: false
 
 permissions:
   contents: read
@@ -88,6 +94,8 @@ jobs:
 
       - name: Compile documents and diagnose failures
         shell: bash
+        env:
+          SHOW_LATEX_ERROR: ${{ inputs.show_latex_error || false }}
         run: |
           site="$RUNNER_TEMP/site"
           public_url="https://leonardoliveiramath.github.io"
@@ -101,6 +109,7 @@ jobs:
           # source lines or full LaTeX logs (the repository is public).
           diagnose_log() {
             python3 - "$1" <<'PYTHON'
+          import os
           import re
           import sys
           from pathlib import Path
@@ -128,6 +137,15 @@ jobs:
               (r"Biber error|BibTeX errors|I couldn't open database file", "Possible bibliography compilation error."),
               (r"docker: Error response from daemon|exec:.*not found", "Docker could not start the compiler."),
           ]
+          # First error category only, without the text of the source.
+          common = [
+              (r"I can't write on file|I cannot write|can't write on file", "TeX could not write an output or auxiliary file."),
+              (r"Package pdftex\.def Error|Package graphics Error|Package graphicx Error", "Graphics or image inclusion error."),
+              (r"LaTeX Error:.*(?:\\begin|\\end|missing|Missing)", "LaTeX document structure or syntax error."),
+              (r"LaTeX Error:|Package [A-Za-z0-9_.-]+ Error:|Class [A-Za-z0-9_.-]+ Error:", "LaTeX, package or class reported an error."),
+              (r"I couldn't open (?:file|style file|database file)|Cannot find.*\.bib|bibtex.*not found|biber.*not found", "Bibliography file or tool unavailable."),
+          ]
+          patterns = common + patterns
           matched = bool(packages)
           for pattern, message in patterns:
               if re.search(pattern, content, re.IGNORECASE):
@@ -135,6 +153,13 @@ jobs:
                   matched = True
           if not matched:
               print("Diagnostic: No recognized error category. Recompile from scratch in Overleaf and inspect its first error.")
+          if os.environ.get("SHOW_LATEX_ERROR", "").lower() == "true":
+              # Explicit opt-in only: this message can contain source text.
+              for line in content.splitlines():
+                  if re.match(r"^!\s+", line) or re.match(r"^.+?\.tex:\d+:\s*", line):
+                      clean = re.sub(r"[\x00-\x1f\x7f]", " ", line)
+                      print("First compiler error (public): " + clean[:350])
+                      break
           PYTHON
           }
 
@@ -142,7 +167,6 @@ jobs:
             directory="$RUNNER_TEMP/overleaf/$project"
             destination="$site/$output"
             previous="$RUNNER_TEMP/previous-$project.pdf"
-            build_log="$RUNNER_TEMP/build-$project.log"
 
             mkdir -p "$(dirname "$destination")"
             echo "::group::Compiling $output"
@@ -162,45 +186,83 @@ jobs:
                 echo "Diagnostic: Found ${#candidates[@]} matching filenames. If ambiguous, specify the exact relative path in documents.txt."
               fi
             fi
-            build_pdf="$directory/${main%.tex}.pdf"
-
             if [[ ! -d "$directory" ]]; then
               echo "Diagnostic: The project was not downloaded. Check the preceding download step."
             elif [[ ! -f "$directory/$main" ]]; then
               echo "Diagnostic: The main file could not be located uniquely. Check its name and relative path."
             else
               echo "Main file found. Starting pdfLaTeX."
-              # Compile in the directory containing the main document. Also
-              # search the project root for images, input files and bibliography.
-              if timeout --kill-after=30s 8m docker run --rm \
-                   --name "overleaf-$project" \
-                   --network none \
-                   --user "$(id -u):$(id -g)" \
-                   -e HOME=/tmp \
-                   -e 'TEXINPUTS=.:/work:' \
-                   -e 'BIBINPUTS=.:/work:' \
-                   -e 'BSTINPUTS=.:/work:' \
-                   -v "$directory:/work" \
-                   -w /work \
-                   --entrypoint latexmk \
-                   texlive/texlive:latest \
-                   -cd -pdf -interaction=nonstopmode -halt-on-error "$main" \
-                   > "$build_log" 2>&1; then
-                if is_pdf "$build_pdf"; then
-                  cp "$build_pdf" "$destination"
-                  echo "Compiled successfully: $output"
-                  echo "::endgroup::"
-                  continue
-                fi
-                echo "Diagnostic: latexmk returned success, but the expected PDF ${main%.tex}.pdf was missing or invalid."
-                echo "Check whether the project uses a custom output directory or jobname."
+              source_dir="$(dirname "$main")"
+              source_name="$(basename "$main" .tex)"
+              compiled=0
+
+              # Keep the known working invocation for documents at project root.
+              # For nested documents try the project root first (as in Overleaf),
+              # then the main file's directory. Separate output directories prevent
+              # accidental reuse of a partial PDF from a failed attempt.
+              if [[ "$source_dir" == "." ]]; then
+                modes=(standard)
               else
-                status=$?
-                echo "Diagnostic: Compiler exited with status $status."
-                if [[ "$status" -eq 124 || "$status" -eq 137 ]]; then
-                  echo "Diagnostic: The compilation may have exceeded its time limit or been killed."
+                modes=(root subdirectory)
+              fi
+
+              for mode in "${modes[@]}"; do
+                echo "Compilation mode: $mode"
+                case "$mode" in
+                  standard)
+                    flags=(-cd)
+                    build_pdf="$directory/$source_name.pdf"
+                    ;;
+                  root)
+                    flags=(-cd- -outdir=.website-build-root)
+                    build_pdf="$directory/.website-build-root/$source_name.pdf"
+                    ;;
+                  subdirectory)
+                    flags=(-cd -outdir=.website-build-subdirectory)
+                    build_pdf="$directory/$source_dir/.website-build-subdirectory/$source_name.pdf"
+                    ;;
+                esac
+
+                # Explicit absolute search paths inside the container, including
+                # both directories even when the path contains spaces.
+                search_path=".:/work:/work/$source_dir:"
+                attempt_log="$RUNNER_TEMP/build-$project-$mode.log"
+
+                if timeout --kill-after=30s 8m docker run --rm \
+                     --name "overleaf-$project" \
+                     --network none \
+                     --user "$(id -u):$(id -g)" \
+                     -e HOME=/tmp \
+                     -e "TEXINPUTS=$search_path" \
+                     -e "BIBINPUTS=$search_path" \
+                     -e "BSTINPUTS=$search_path" \
+                     -v "$directory:/work" \
+                     -w /work \
+                     --entrypoint latexmk \
+                     texlive/texlive:latest \
+                     -pdf -interaction=nonstopmode -halt-on-error -file-line-error \
+                     "${flags[@]}" "$main" > "$attempt_log" 2>&1; then
+                  if is_pdf "$build_pdf"; then
+                    cp "$build_pdf" "$destination"
+                    echo "Compiled successfully: $output"
+                    compiled=1
+                    break
+                  fi
+                  echo "Diagnostic: latexmk returned success but the expected PDF was not found. Check output directory or jobname."
+                else
+                  status=$?
+                  echo "Diagnostic: Compiler exited with status $status."
+                  if [[ "$status" -eq 124 || "$status" -eq 137 ]]; then
+                    echo "Diagnostic: The compilation may have exceeded its time limit or been killed."
+                  fi
+                  diagnose_log "$attempt_log"
                 fi
-                diagnose_log "$build_log"
+                docker rm -f "overleaf-$project" >/dev/null 2>&1 || true
+              done
+
+              if [[ "$compiled" -eq 1 ]]; then
+                echo "::endgroup::"
+                continue
               fi
             fi
             echo "::endgroup::"
