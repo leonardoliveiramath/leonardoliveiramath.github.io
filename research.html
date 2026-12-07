@@ -1,32 +1,139 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Research | Leonardo Oliveira</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .publication-list {
+            padding-left: 24px;
+            margin-top: 24px;
+        }
+
+        .publication-list li {
+            margin-bottom: 18px;
+            padding-left: 5px;
+            line-height: 1.7;
+        }
+    </style>
 </head>
+
 <body>
+
+<!-- HEADER -->
+
 <header>
     <div class="container topbar">
+
         <a class="brand" href="index.html">
-            <img src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png" alt="Logo do IMECC" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}">
-            <div><h1>Leonardo Oliveira</h1><p>IMECC – Unicamp</p></div>
+
+            <img
+                src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png"
+                alt="IMECC Logo"
+                onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}"
+            >
+
+            <div>
+                <h1>Leonardo Oliveira</h1>
+                <p>IMECC – Unicamp</p>
+            </div>
+
         </a>
-        <nav aria-label="Menu principal">
+
+        <nav aria-label="Main menu">
             <ul>
                 <li><a href="index.html">Página Inicial (PT)</a></li>
+
                 <li><a href="home.html">Home (ENG)</a></li>
-                <li><a href="research.html" aria-current="page">Research</a></li>
+
+                <li>
+                    <a href="research.html" aria-current="page">
+                        Research
+                    </a>
+                </li>
+
                 <li><a href="teaching.html">Ensino/Teaching</a></li>
+
                 <li><a href="links.html">Links</a></li>
             </ul>
         </nav>
+
     </div>
 </header>
+
+
+<!-- RESEARCH -->
+
 <main class="container">
-<section class="page"><h2>Research</h2><p>Papers, preprints, talks, current projects, and research themes in differential geometry and algebraic geometry.</p></section>
+
+    <section>
+
+        <h2 style="color: var(--accent-dark); font-weight: normal;">
+            Publication list
+        </h2>
+
+        <ol class="publication-list">
+
+            <!-- PAPER 1 -->
+
+            <li>
+
+                <a href="https://arxiv.org/abs/2609.32668">
+                    <em>The moduli space of torsion-free sheaves
+                    with quasi-maximal third Chern class</em>
+                </a>,
+                <strong>arXiv:2609.32668</strong> (2026).
+
+                <em>
+                    (with
+                    <a href="https://sites.google.com/view/charles-almeida">
+                        Charles Almeida
+                    </a>
+                    and
+                    <a href="https://www.ime.unicamp.br/~jardim">
+                        Marcos Jardim
+                    </a>)
+                </em>
+
+            </li>
+
+
+            <!-- PAPER 2 -->
+
+            <li>
+
+                <a href="https://arxiv.org/abs/2611.39083">
+                    <em>Weierstrass semigroups at ramified places
+                    of Frobenius nonclassical trinomial curves</em>
+                </a>,
+                <strong>arXiv:2611.39083</strong> (2026).
+
+                <em>
+                    (with Tiago Aprigio and João Paulo Guardieiro)
+                </em>
+
+            </li>
+
+        </ol>
+
+    </section>
+
 </main>
-<footer><div class="container">© 2026 Leonardo Oliveira · IMECC/Unicamp</div></footer>
+
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="container">
+        © 2026 Leonardo Oliveira · IMECC/Unicamp
+    </div>
+</footer>
+
 </body>
+
 </html>
