@@ -142,32 +142,49 @@ jobs:
             directory="$RUNNER_TEMP/overleaf/$project"
             destination="$site/$output"
             previous="$RUNNER_TEMP/previous-$project.pdf"
-            build_pdf="$directory/${main%.tex}.pdf"
             build_log="$RUNNER_TEMP/build-$project.log"
 
             mkdir -p "$(dirname "$destination")"
             echo "::group::Compiling $output"
-            echo "Expected main file: $main"
+            echo "Requested main file: $main"
+
+            # Keep the root file when present; otherwise locate a unique
+            # matching file in a subdirectory, preserving spaces in paths.
+            if [[ -d "$directory" && ! -f "$directory/$main" ]]; then
+              mapfile -d '' -t candidates < <(
+                find "$directory" -name .git -prune -o \
+                  -type f -name "$(basename "$main")" -print0
+              )
+              if [[ ${#candidates[@]} -eq 1 ]]; then
+                main="${candidates[0]#"$directory/"}"
+                echo "Main file located in a subdirectory."
+              else
+                echo "Diagnostic: Found ${#candidates[@]} matching filenames. If ambiguous, specify the exact relative path in documents.txt."
+              fi
+            fi
+            build_pdf="$directory/${main%.tex}.pdf"
 
             if [[ ! -d "$directory" ]]; then
               echo "Diagnostic: The project was not downloaded. Check the preceding download step."
             elif [[ ! -f "$directory/$main" ]]; then
-              echo "Diagnostic: $main does not exist at the root of the downloaded project."
-              matches=$(find "$directory" -type f -not -path '*/.git/*' -iname "$(basename "$main")" | wc -l)
-              echo "Case-insensitive matching filenames in project: $matches"
-              echo "Check the exact main document name and relative path in Overleaf."
+              echo "Diagnostic: The main file could not be located uniquely. Check its name and relative path."
             else
               echo "Main file found. Starting pdfLaTeX."
+              # Compile in the directory containing the main document. Also
+              # search the project root for images, input files and bibliography.
               if timeout --kill-after=30s 8m docker run --rm \
                    --name "overleaf-$project" \
                    --network none \
                    --user "$(id -u):$(id -g)" \
                    -e HOME=/tmp \
+                   -e 'TEXINPUTS=.:/work:' \
+                   -e 'BIBINPUTS=.:/work:' \
+                   -e 'BSTINPUTS=.:/work:' \
                    -v "$directory:/work" \
                    -w /work \
                    --entrypoint latexmk \
                    texlive/texlive:latest \
-                   -pdf -interaction=nonstopmode -halt-on-error "$main" \
+                   -cd -pdf -interaction=nonstopmode -halt-on-error "$main" \
                    > "$build_log" 2>&1; then
                 if is_pdf "$build_pdf"; then
                   cp "$build_pdf" "$destination"
