@@ -1,0 +1,11 @@
+SITE V5
+
+Envie os seis arquivos HTML e style.css para a raiz do GitHub Pages. Mantenha a fotografia existente (foto.jpg) e, se utilizado, imecc-logo.png.
+
+A página teaching.html tem um link para notas.html. A página notas.html está preparada para links de PDF ou links públicos de leitura do Overleaf, mas nenhuma nota específica foi cadastrada porque os títulos e URLs ainda não foram informados. Não há links fictícios visíveis.
+
+Para cadastrar uma nota em PDF, publique-a na pasta notas/ e adicione o link a notas.html conforme o exemplo comentado no arquivo. Para um link do Overleaf, use apenas a URL pública de leitura (View Link), nunca o link de edição.
+
+A sincronização/compilação automática ainda não está configurada: depende dos projetos que serão publicados, dos arquivos principais e das credenciais do serviço escolhido. Nunca publique credenciais no HTML ou no repositório.
+
+Abra index.html após extrair o arquivo ZIP e adicionar a foto. O menu abre as páginas na mesma aba. A fotografia mantém a proporção 4:3, sem controles de edição.
