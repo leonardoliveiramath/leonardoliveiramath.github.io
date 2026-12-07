@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Materiais/Materials | Leonardo Oliveira</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+    <div class="container topbar">
+        <a class="brand" href="index.html">
+            <img src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png" alt="Logo do IMECC" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}">
+            <div><h1>Leonardo Oliveira</h1><p>IMECC – Unicamp</p></div>
+        </a>
+        <nav aria-label="Menu principal">
+            <ul>
+                <li><a href="index.html">Página Inicial (PT)</a></li>
+                <li><a href="home.html">Home (ENG)</a></li>
+                <li><a href="research.html">Research</a></li>
+                <li><a href="teaching.html">Ensino/Teaching</a></li>
+                <li><a href="materials.html" aria-current="page">Materiais/Materials</a></li>                <li><a href="links.html">Links</a></li>
+            </ul>
+        </nav>
+    </div>
+</header>
+<main class="container">
+    <section class="page">
+        <h2>Materiais / Materials</h2>
+        <p>Materiais de estudo e pesquisa / Study and research materials.</p>
+        <!-- Add links to materials here as they become available. -->
+    </section>
+</main>
+<footer><div class="container">© 2026 Leonardo Oliveira · IMECC/Unicamp</div></footer>
+
+<!-- Open external websites and PDF files in a new browser tab. -->
+<script>
+    document.querySelectorAll('a[href]').forEach(link => {
+        const url = new URL(link.getAttribute('href'), document.baseURI);
+        const isWebLink = url.protocol === 'http:' || url.protocol === 'https:';
+        const isPDF = /\.pdf$/i.test(url.pathname);
+        const isExternal = isWebLink && url.origin !== window.location.origin;
+
+        if (isPDF || isExternal) {
+            link.target = '_blank';
+            link.relList.add('noopener', 'noreferrer');
+        }
+    });
+</script>
+</body>
+</html>
