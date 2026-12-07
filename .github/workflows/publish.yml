@@ -22,6 +22,7 @@ jobs:
 
   build:
     runs-on: ubuntu-latest
+    timeout-minutes: 30
 
     steps:
 
@@ -31,19 +32,8 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Install LaTeX
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y \
-            latexmk \
-            texlive-latex-extra \
-            texlive-fonts-recommended \
-            texlive-lang-portuguese \
-            texlive-science \
-            texlive-bibtex-extra \
-            biber
-
       - name: Download Short CV from Overleaf
+        timeout-minutes: 3
         env:
           OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
         run: |
@@ -62,11 +52,23 @@ jobs:
 
           rm -f "$RUNNER_TEMP/overleaf-askpass.sh"
 
-      - name: Compile Short CV
+      - name: Download TeX Live Docker image
+        timeout-minutes: 15
         run: |
-          cd "$RUNNER_TEMP/short-cv"
+          docker pull texlive/texlive:latest
 
-          latexmk -pdf \
+      - name: Compile Short CV
+        timeout-minutes: 5
+        run: |
+          docker run --rm \
+            --network none \
+            --user "$(id -u):$(id -g)" \
+            -e HOME=/tmp \
+            -v "$RUNNER_TEMP/short-cv:/work" \
+            -w /work \
+            --entrypoint latexmk \
+            texlive/texlive:latest \
+            -pdf \
             -interaction=nonstopmode \
             -halt-on-error \
             main.tex > "$RUNNER_TEMP/short-cv-build.log" 2>&1 \
