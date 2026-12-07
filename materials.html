@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Materiais/Materials | Leonardo Oliveira</title>
+    <title>Leonardo Oliveira | Materiais/Materials</title>
+    <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
     <style>
         .materials-section {
@@ -41,11 +42,11 @@
         </a>
         <nav aria-label="Menu principal">
             <ul>
-                <li><a href="index.html">Página Inicial (PT)</a></li>
-                <li><a href="home.html">Home (ENG)</a></li>
+                <li><a href="index.html">Página Inicial</a></li>
+                <li><a href="home.html">Home</a></li>
                 <li><a href="research.html">Research</a></li>
                 <li><a href="teaching.html">Ensino/Teaching</a></li>
-                <li><a href="materials.html" aria-current="page">Materiais/Materials</a></li>
+                <!-- materials-menu: <li><a href="materials.html" aria-current="page">Materiais/Materials</a></li> -->
                 <li><a href="links.html">Links</a></li>
             </ul>
         </nav>
@@ -161,165 +162,6 @@
                     <p class="material-description english-description" lang="en">
                         Course taught by Professor Tiago Jardim da Fonseca (IMECC/Unicamp).
                     </p>
-                </li>
-            </ul>
-        </section>
-    </section>
-</main>
-<footer><div class="container">© 2026 Leonardo Oliveira · IMECC/Unicamp</div></footer>
-
-<!-- Open external websites and PDF files in a new browser tab. -->
-<script>
-    document.querySelectorAll('a[href]').forEach(link => {
-        const url = new URL(link.getAttribute('href'), document.baseURI);
-        const isWebLink = url.protocol === 'http:' || url.protocol === 'https:';
-        const isPDF = /\.pdf$/i.test(url.pathname);
-        const isExternal = isWebLink && url.origin !== window.location.origin;
-
-        if (isPDF || isExternal) {
-            link.target = '_blank';
-            link.relList.add('noopener', 'noreferrer');
-        }
-    });
-</script>
-</body>
-</html><!DOCTYPE html>
-<html lang="pt-BR">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Materiais/Materials | Leonardo Oliveira</title>
-    <link rel="stylesheet" href="style.css">
-    <style>
-        .materials-section {
-            margin-top: 36px;
-            margin-bottom: 40px;
-        }
-        .materials-section h3 {
-            color: var(--accent-dark);
-            font-size: 1.45rem;
-            font-weight: normal;
-            margin-bottom: 16px;
-        }
-        .materials-list {
-            padding-left: 24px;
-            margin-top: 22px;
-        }
-        .materials-list li {
-            margin-bottom: 14px;
-            line-height: 1.65;
-        }
-        .english-description {
-            font-style: italic;
-        }
-        .material-description {
-            margin: 6px 0 0;
-        }
-    </style>
-</head>
-<body>
-<header>
-    <div class="container topbar">
-        <a class="brand" href="index.html">
-            <img src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png" alt="Logo do IMECC" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}">
-            <div><h1>Leonardo Oliveira</h1><p>IMECC – Unicamp</p></div>
-        </a>
-        <nav aria-label="Menu principal">
-            <ul>
-                <li><a href="index.html">Página Inicial (PT)</a></li>
-                <li><a href="home.html">Home (ENG)</a></li>
-                <li><a href="research.html">Research</a></li>
-                <li><a href="teaching.html">Ensino/Teaching</a></li>
-                <li><a href="materials.html" aria-current="page">Materiais/Materials</a></li>
-                <li><a href="links.html">Links</a></li>
-            </ul>
-        </nav>
-    </div>
-</header>
-<main class="container">
-    <section class="page">
-        <h2>Materiais / Materials</h2>
-
-        <!-- QUALIFICACAO IMECC -->
-        <section class="materials-section">
-            <h3>Qualificação IMECC / IMECC Qualifying Exams</h3>
-
-            <p>
-                Esta seção reúne resoluções de provas dos exames de
-                qualificação do doutorado em Matemática do IMECC/Unicamp.
-                Embora essas áreas não sejam minhas especialidades,
-                espero que o material possa auxiliar outros estudantes
-                na preparação para esses exames.
-            </p>
-
-            <p class="english-description" lang="en">
-                This section contains solutions to PhD qualifying exams
-                in Mathematics at IMECC/Unicamp. Although these areas
-                are not my research specialties, I hope these materials
-                will help other students prepare for their exams.
-            </p>
-
-            <ul class="materials-list">
-                <li>
-                    <a href="materials/qualificacao/analise-funcional.pdf"
-                       target="_blank" rel="noopener noreferrer">
-                        Análise Funcional / <span lang="en">Functional Analysis</span>
-                    </a>
-                    <p class="material-description">
-                        Resolução de provas da qualificação em Análise Funcional
-                        no doutorado em Matemática do IMECC.
-                    </p>
-                    <p class="material-description english-description" lang="en">
-                        Solutions to PhD qualifying exams in Functional Analysis
-                        at IMECC.
-                    </p>
-                </li>
-                <li>
-                    <a href="materials/qualificacao/topologia-algebrica.pdf"
-                       target="_blank" rel="noopener noreferrer">
-                        Topologia Algébrica / <span lang="en">Algebraic Topology</span>
-                    </a>
-                </li>
-            </ul>
-        </section>
-
-        <!-- NOTAS DE AULA -->
-        <section class="materials-section">
-            <h3>Notas de aula / Lecture Notes</h3>
-
-            <p>
-                Esta seção reúne notas de aula que digitei durante
-                algumas disciplinas que cursei na pós-graduação.
-                Esses materiais estão em desenvolvimento, e espero
-                revisá-los, corrigir eventuais erros e complementá-los
-                futuramente.
-            </p>
-
-            <p class="english-description" lang="en">
-                This section contains lecture notes that I typed up
-                while attending graduate courses. These materials are
-                a work in progress, and I hope to revise them, correct
-                any errors, and expand them in the future.
-            </p>
-
-            <ul class="materials-list">
-                <li>
-                    <a href="materials/notas/curvas-algebricas.pdf"
-                       target="_blank" rel="noopener noreferrer">
-                        Curvas Algébricas / <span lang="en">Algebraic Curves</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="materials/notas/algebra-comutativa.pdf"
-                       target="_blank" rel="noopener noreferrer">
-                        Álgebra Comutativa / <span lang="en">Commutative Algebra</span>
-                    </a>
-                </li>
-                <li>
-                    <a href="materials/notas/topologia-algebrica.pdf"
-                       target="_blank" rel="noopener noreferrer">
-                        Topologia Algébrica / <span lang="en">Algebraic Topology</span>
-                    </a>
                 </li>
             </ul>
         </section>
