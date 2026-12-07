@@ -2,11 +2,9 @@ name: Publish Academic Website
 
 on:
   push:
-    branches: ["main"]
-
+    branches: [main]
   schedule:
-    - cron: "17 9 * * *"
-
+    - cron: '17 9 * * *'
   workflow_dispatch:
 
 permissions:
@@ -19,71 +17,142 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-
   build:
     runs-on: ubuntu-latest
-    timeout-minutes: 30
-
+    timeout-minutes: 100
     steps:
-
       - name: Checkout website
         uses: actions/checkout@v6
+        with:
+          persist-credentials: false
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
-      - name: Download Short CV from Overleaf
-        timeout-minutes: 3
+      - name: Prepare website and list of documents
+        shell: bash
+        run: |
+          mkdir -p "$RUNNER_TEMP/site" "$RUNNER_TEMP/overleaf"
+          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          rm -rf "$RUNNER_TEMP/site/.github"
+
+          # Format: Overleaf project ID|main TeX file|public PDF path
+          # Every project currently uses pdfLaTeX.
+          cat > "$RUNNER_TEMP/documents.txt" <<'PROJECTS'
+          6b0ec72fcc890b710e92b2e7|main.tex|short-cv.pdf
+          6b16f1573c5e02cfeb86820d|main.tex|cv.pdf
+          65b3dbf506d617a339403c97|main.tex|materials/qualificacao/analise-funcional.pdf
+          64de57b11a635d99bddff7b6|main.tex|materials/qualificacao/topologia-algebrica.pdf
+          65eb42ba62c95a1fc64415b7|texfile.tex|materials/notas/curvas-algebricas.pdf
+          65e080d702c93be7ac900549|texfile.tex|materials/notas/algebra-comutativa.pdf
+          6575ff78d61ba3b0ef705a7d|texfile.tex|materials/notas/topologia-algebrica.pdf
+          PROJECTS
+
+      - name: Download projects from Overleaf
+        shell: bash
         env:
           OVERLEAF_TOKEN: ${{ secrets.OVERLEAF_TOKEN }}
         run: |
-          cat > "$RUNNER_TEMP/overleaf-askpass.sh" <<'EOF'
+          if [[ -z "$OVERLEAF_TOKEN" ]]; then
+            echo '::error::The repository secret OVERLEAF_TOKEN is missing.'
+            exit 1
+          fi
+
+          askpass="$RUNNER_TEMP/overleaf-askpass.sh"
+          umask 077
+          cat > "$askpass" <<'SCRIPT'
           #!/bin/sh
           printf '%s\n' "$OVERLEAF_TOKEN"
-          EOF
+          SCRIPT
+          chmod 700 "$askpass"
+          trap 'rm -f "$askpass"' EXIT
 
-          chmod 700 "$RUNNER_TEMP/overleaf-askpass.sh"
+          while IFS='|' read -r project main output; do
+            echo "Downloading $output"
+            directory="$RUNNER_TEMP/overleaf/$project"
 
-          GIT_ASKPASS="$RUNNER_TEMP/overleaf-askpass.sh" \
-          GIT_TERMINAL_PROMPT=0 \
-          git clone \
-            https://git@git.overleaf.com/6b0ec72fcc890b710e92b2e7 \
-            "$RUNNER_TEMP/short-cv"
+            if ! GIT_ASKPASS="$askpass" GIT_TERMINAL_PROMPT=0 \
+                 timeout 3m git -c credential.helper= clone \
+                 "https://git@git.overleaf.com/$project" "$directory" \
+                 > "$RUNNER_TEMP/clone-$project.log" 2>&1; then
+              echo "::warning::Could not access the Overleaf project for $output. Check the token and project permissions."
+              rm -rf "$directory"
+            fi
+          done < "$RUNNER_TEMP/documents.txt"
 
-          rm -f "$RUNNER_TEMP/overleaf-askpass.sh"
-
-      - name: Download TeX Live Docker image
+      - name: Download TeX Live Docker image once
         timeout-minutes: 15
+        shell: bash
         run: |
           docker pull texlive/texlive:latest
 
-      - name: Compile Short CV
-        timeout-minutes: 5
+      - name: Compile documents and preserve previous PDFs on failure
+        shell: bash
         run: |
-          docker run --rm \
-            --network none \
-            --user "$(id -u):$(id -g)" \
-            -e HOME=/tmp \
-            -v "$RUNNER_TEMP/short-cv:/work" \
-            -w /work \
-            --entrypoint latexmk \
-            texlive/texlive:latest \
-            -pdf \
-            -interaction=nonstopmode \
-            -halt-on-error \
-            main.tex > "$RUNNER_TEMP/short-cv-build.log" 2>&1 \
-            || { echo "Short CV compilation failed."; exit 1; }
+          site="$RUNNER_TEMP/site"
+          public_url="https://leonardoliveiramath.github.io"
+          missing=0
 
-      - name: Prepare website
-        run: |
-          mkdir -p "$RUNNER_TEMP/site"
+          is_pdf() {
+            [[ -s "$1" ]] && [[ "$(head -c 5 "$1")" == '%PDF-' ]]
+          }
 
-          git archive HEAD | tar -x -C "$RUNNER_TEMP/site"
+          while IFS='|' read -r project main output; do
+            directory="$RUNNER_TEMP/overleaf/$project"
+            destination="$site/$output"
+            previous="$RUNNER_TEMP/previous-$project.pdf"
+            build_pdf="$directory/${main%.tex}.pdf"
+            build_log="$RUNNER_TEMP/build-$project.log"
 
-          rm -rf "$RUNNER_TEMP/site/.github"
+            mkdir -p "$(dirname "$destination")"
+            echo "Compiling $output"
 
-          cp "$RUNNER_TEMP/short-cv/main.pdf" \
-             "$RUNNER_TEMP/site/short-cv.pdf"
+            if [[ -f "$directory/$main" ]] && \
+               timeout --kill-after=30s 8m docker run --rm \
+                 --name "overleaf-$project" \
+                 --network none \
+                 --user "$(id -u):$(id -g)" \
+                 -e HOME=/tmp \
+                 -v "$directory:/work" \
+                 -w /work \
+                 --entrypoint latexmk \
+                 texlive/texlive:latest \
+                 -pdf -interaction=nonstopmode -halt-on-error "$main" \
+                 > "$build_log" 2>&1 && \
+               is_pdf "$build_pdf"; then
+              cp "$build_pdf" "$destination"
+              echo "Compiled successfully: $output"
+              continue
+            fi
+
+            # Clean up a container if compilation was interrupted.
+            docker rm -f "overleaf-$project" >/dev/null 2>&1 || true
+
+            # Logs stay on the temporary runner, not in the public site.
+            echo "::warning::Compilation or download failed for $output. Trying the previous published PDF."
+
+            # A valid PDF already committed to the repository can also be reused.
+            if is_pdf "$destination"; then
+              echo "Retained existing PDF: $output"
+            elif curl --fail --silent --show-error --location \
+                 --proto '=https' --proto-redir '=https' \
+                 --max-time 60 --retry 2 \
+                 "$public_url/$output" -o "$previous" && \
+                 is_pdf "$previous"; then
+              cp "$previous" "$destination"
+              echo "Retained previous published PDF: $output"
+            else
+              echo "::error::No valid current or previous PDF exists for $output."
+              missing=1
+            fi
+          done < "$RUNNER_TEMP/documents.txt"
+
+          # On a first-time failure, keep the existing live website rather
+          # than deploying a new version with broken PDF links.
+          if [[ "$missing" -ne 0 ]]; then
+            echo '::error::Deployment stopped to avoid publishing missing PDFs.'
+            exit 1
+          fi
 
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
@@ -93,13 +162,10 @@ jobs:
   deploy:
     needs: build
     runs-on: ubuntu-latest
-
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
-
     steps:
-
       - name: Deploy website
         id: deployment
         uses: actions/deploy-pages@v4
