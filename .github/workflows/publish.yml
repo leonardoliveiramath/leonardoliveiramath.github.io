@@ -86,7 +86,7 @@ jobs:
         run: |
           docker pull texlive/texlive:latest
 
-      - name: Compile documents and preserve previous PDFs on failure
+      - name: Compile documents and diagnose failures
         shell: bash
         run: |
           site="$RUNNER_TEMP/site"
@@ -97,6 +97,47 @@ jobs:
             [[ -s "$1" ]] && [[ "$(head -c 5 "$1")" == '%PDF-' ]]
           }
 
+          # Print only diagnostic categories and package names, not private
+          # source lines or full LaTeX logs (the repository is public).
+          diagnose_log() {
+            python3 - "$1" <<'PYTHON'
+          import re
+          import sys
+          from pathlib import Path
+
+          log = Path(sys.argv[1])
+          if not log.is_file():
+              print("Diagnostic: No compiler log was produced.")
+              raise SystemExit(0)
+          content = log.read_text(errors="replace")
+          packages = sorted(set(re.findall(
+              r"(?:File|file)\s+[`'\"]([A-Za-z0-9_.+-]+\.(?:sty|cls|bbx|cbx|bst|fd))[`'\"]\s+not found",
+              content,
+          )))
+          for package in packages:
+              print(f"Diagnostic: Missing LaTeX dependency: {package}")
+          patterns = [
+              (r"(?:File|file) .*not found|I can't find file|cannot find file|No file .*\.tex", "A required input file could not be found. Check the file names and capitalization."),
+              (r"Undefined control sequence", "Undefined LaTeX command. Check the preamble and package versions."),
+              (r"Emergency stop|Fatal error occurred", "LaTeX stopped with a fatal error."),
+              (r"fontspec.*(?:XeTeX|LuaTeX)|requires either XeTeX or LuaTeX", "The document may require XeLaTeX or LuaLaTeX instead of pdfLaTeX."),
+              (r"Package minted Error|shell.escape|pygmentize", "Possible minted or shell-escape requirement."),
+              (r"Package inputenc Error|Unicode character.*not set up", "Possible input encoding or Unicode error."),
+              (r"Permission denied|permission denied", "Possible file permission error."),
+              (r"Runaway argument|File ended while scanning|Missing \$ inserted|Extra \}|Missing \} inserted", "Possible LaTeX syntax error."),
+              (r"Biber error|BibTeX errors|I couldn't open database file", "Possible bibliography compilation error."),
+              (r"docker: Error response from daemon|exec:.*not found", "Docker could not start the compiler."),
+          ]
+          matched = bool(packages)
+          for pattern, message in patterns:
+              if re.search(pattern, content, re.IGNORECASE):
+                  print("Diagnostic:", message)
+                  matched = True
+          if not matched:
+              print("Diagnostic: No recognized error category. Recompile from scratch in Overleaf and inspect its first error.")
+          PYTHON
+          }
+
           while IFS='|' read -r project main output; do
             directory="$RUNNER_TEMP/overleaf/$project"
             destination="$site/$output"
@@ -105,25 +146,47 @@ jobs:
             build_log="$RUNNER_TEMP/build-$project.log"
 
             mkdir -p "$(dirname "$destination")"
-            echo "Compiling $output"
+            echo "::group::Compiling $output"
+            echo "Expected main file: $main"
 
-            if [[ -f "$directory/$main" ]] && \
-               timeout --kill-after=30s 8m docker run --rm \
-                 --name "overleaf-$project" \
-                 --network none \
-                 --user "$(id -u):$(id -g)" \
-                 -e HOME=/tmp \
-                 -v "$directory:/work" \
-                 -w /work \
-                 --entrypoint latexmk \
-                 texlive/texlive:latest \
-                 -pdf -interaction=nonstopmode -halt-on-error "$main" \
-                 > "$build_log" 2>&1 && \
-               is_pdf "$build_pdf"; then
-              cp "$build_pdf" "$destination"
-              echo "Compiled successfully: $output"
-              continue
+            if [[ ! -d "$directory" ]]; then
+              echo "Diagnostic: The project was not downloaded. Check the preceding download step."
+            elif [[ ! -f "$directory/$main" ]]; then
+              echo "Diagnostic: $main does not exist at the root of the downloaded project."
+              matches=$(find "$directory" -type f -not -path '*/.git/*' -iname "$(basename "$main")" | wc -l)
+              echo "Case-insensitive matching filenames in project: $matches"
+              echo "Check the exact main document name and relative path in Overleaf."
+            else
+              echo "Main file found. Starting pdfLaTeX."
+              if timeout --kill-after=30s 8m docker run --rm \
+                   --name "overleaf-$project" \
+                   --network none \
+                   --user "$(id -u):$(id -g)" \
+                   -e HOME=/tmp \
+                   -v "$directory:/work" \
+                   -w /work \
+                   --entrypoint latexmk \
+                   texlive/texlive:latest \
+                   -pdf -interaction=nonstopmode -halt-on-error "$main" \
+                   > "$build_log" 2>&1; then
+                if is_pdf "$build_pdf"; then
+                  cp "$build_pdf" "$destination"
+                  echo "Compiled successfully: $output"
+                  echo "::endgroup::"
+                  continue
+                fi
+                echo "Diagnostic: latexmk returned success, but the expected PDF ${main%.tex}.pdf was missing or invalid."
+                echo "Check whether the project uses a custom output directory or jobname."
+              else
+                status=$?
+                echo "Diagnostic: Compiler exited with status $status."
+                if [[ "$status" -eq 124 || "$status" -eq 137 ]]; then
+                  echo "Diagnostic: The compilation may have exceeded its time limit or been killed."
+                fi
+                diagnose_log "$build_log"
+              fi
             fi
+            echo "::endgroup::"
 
             # Clean up a container if compilation was interrupted.
             docker rm -f "overleaf-$project" >/dev/null 2>&1 || true
