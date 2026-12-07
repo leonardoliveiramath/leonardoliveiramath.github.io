@@ -1,32 +1,248 @@
 <!DOCTYPE html>
-<html lang="pt-BR">
+<html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+
     <title>Links | Leonardo Oliveira</title>
+
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        .links-section {
+            margin-bottom: 42px;
+        }
+
+        .links-section h2 {
+            color: var(--accent-dark);
+            font-weight: normal;
+            margin-bottom: 22px;
+        }
+
+        .links-section h3 {
+            color: var(--accent-dark);
+            font-weight: normal;
+            margin-top: 26px;
+        }
+
+        .links-list {
+            padding-left: 24px;
+        }
+
+        .links-list li {
+            margin-bottom: 12px;
+            line-height: 1.7;
+        }
+    </style>
+
 </head>
+
 <body>
+
+<!-- HEADER -->
+
 <header>
     <div class="container topbar">
+
         <a class="brand" href="index.html">
-            <img src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png" alt="Logo do IMECC" onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}">
-            <div><h1>Leonardo Oliveira</h1><p>IMECC – Unicamp</p></div>
+
+            <img
+                src="https://www.ime.unicamp.br/sites/default/files/informatica/logo-imecc-526x450.png"
+                alt="IMECC Logo"
+                onerror="if(!this.dataset.fallback){this.dataset.fallback='1';this.src='imecc-logo.png';}"
+            >
+
+            <div>
+                <h1>Leonardo Oliveira</h1>
+                <p>IMECC – Unicamp</p>
+            </div>
+
         </a>
-        <nav aria-label="Menu principal">
+
+        <nav aria-label="Main menu">
             <ul>
-                <li><a href="index.html">Página Inicial (PT)</a></li>
+                <li><a href="index.html">Home (PT)</a></li>
+
                 <li><a href="home.html">Home (ENG)</a></li>
+
                 <li><a href="research.html">Research</a></li>
-                <li><a href="teaching.html">Ensino/Teaching</a></li>
-                <li><a href="links.html" aria-current="page">Links</a></li>
+
+                <li><a href="teaching.html">Teaching</a></li>
+
+                <li>
+                    <a href="links.html" aria-current="page">
+                        Links
+                    </a>
+                </li>
             </ul>
         </nav>
+
     </div>
 </header>
+
+
 <main class="container">
-<section class="page"><h2>Links</h2><p>Curriculum, arXiv, Google Scholar, ORCID, GitHub, institutional page, and related academic links.</p></section>
+
+
+    <!-- ACADEMIC PROFILES -->
+
+    <section class="links-section">
+
+        <h2>Academic Profiles</h2>
+
+        <ul class="links-list">
+
+            <li>
+                <a href="http://lattes.cnpq.br/4891428096944626"
+                   target="_blank" rel="noopener noreferrer">
+                    Lattes Curriculum
+                </a>
+            </li>
+
+            <li>
+                <a href="https://scholar.google.com.br/citations?user=sK0Dxd8AAAAJ&amp;hl=en"
+                   target="_blank" rel="noopener noreferrer">
+                    Google Scholar
+                </a>
+            </li>
+
+            <li>
+                <a href="https://orcid.org/0000-0002-2829-0228"
+                   target="_blank" rel="noopener noreferrer">
+                    ORCID
+                </a>
+            </li>
+
+            <li>
+                <a href="https://github.com/leonardoliveiramath"
+                   target="_blank" rel="noopener noreferrer">
+                    GitHub
+                </a>
+            </li>
+
+            <!-- CV links: uncomment after publishing the PDFs.
+
+            <li>
+                <a href="short-cv.pdf"
+                   target="_blank" rel="noopener noreferrer">
+                    Short CV
+                </a>
+            </li>
+
+            <li>
+                <a href="cv.pdf"
+                   target="_blank" rel="noopener noreferrer">
+                    CV
+                </a>
+            </li>
+
+            -->
+
+        </ul>
+
+    </section>
+
+
+    <!-- USEFUL LINKS -->
+
+    <section class="links-section">
+
+        <h2>Useful Links</h2>
+
+
+        <!-- MATHEMATICAL TOOLS -->
+
+        <h3>Mathematical Tools</h3>
+
+        <ul class="links-list">
+
+            <li>
+                <a href="https://q.uiver.app/"
+                   target="_blank" rel="noopener noreferrer">
+                    quiver
+                </a>
+                — An online editor for commutative diagrams
+                with LaTeX export.
+            </li>
+
+            <li>
+                <a href="https://detexify.kirelabs.org/"
+                   target="_blank" rel="noopener noreferrer">
+                    Detexify
+                </a>
+                — A handwritten LaTeX symbol recognition tool.
+            </li>
+
+            <li>
+                <a href="https://www.unimelb-macaulay2.cloud.edu.au/"
+                   target="_blank" rel="noopener noreferrer">
+                    Macaulay2 Online
+                </a>
+                — A web interface for computational algebraic
+                geometry and commutative algebra.
+            </li>
+
+        </ul>
+
+
+        <!-- RESEARCH AND REFERENCES -->
+
+        <h3>Research and References</h3>
+
+        <ul class="links-list">
+
+            <li>
+                <a href="https://stacks.math.columbia.edu/"
+                   target="_blank" rel="noopener noreferrer">
+                    The Stacks Project
+                </a>
+                — An open-source reference work on
+                algebraic geometry.
+            </li>
+
+            <li>
+                <a href="https://math.stanford.edu/~vakil/216blog/"
+                   target="_blank" rel="noopener noreferrer">
+                    The Rising Sea: Foundations of Algebraic Geometry
+                </a>
+                — Ravi Vakil's book and lecture notes on
+                algebraic geometry.
+            </li>
+
+        </ul>
+
+
+        <!-- ACADEMIC COMMUNITY -->
+
+        <h3>Academic Community</h3>
+
+        <ul class="links-list">
+
+            <li>
+                <a href="https://groups.google.com/a/impa.br/g/forumppg"
+                   target="_blank" rel="noopener noreferrer">
+                    Fórum PPG — Mathematics and Statistics
+                </a>
+                — A Brazilian academic mailing list for
+                announcements, conferences and opportunities.
+            </li>
+
+        </ul>
+
+    </section>
+
 </main>
-<footer><div class="container">© 2026 Leonardo Oliveira · IMECC/Unicamp</div></footer>
+
+
+<!-- FOOTER -->
+
+<footer>
+    <div class="container">
+        © 2026 Leonardo Oliveira · IMECC/Unicamp
+    </div>
+</footer>
+
 </body>
+
 </html>
